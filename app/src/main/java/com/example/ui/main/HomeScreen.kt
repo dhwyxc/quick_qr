@@ -3,7 +3,6 @@ package com.example.ui.main
 import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,11 +30,7 @@ import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -48,7 +44,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -66,6 +61,11 @@ import com.example.qr.QrBitmapRenderer
 import com.example.qr.VietQrPayloadBuilder
 import com.example.qr.VndFormatter
 import com.example.ui.components.BankLogoBadge
+import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.LiquidGlassIconBadge
+import com.example.ui.components.LiquidGlassPill
+import com.example.ui.components.LiquidGlassVariant
+import com.example.ui.theme.LiquidGlassTheme
 import com.example.ui.theme.QrCanvasPureWhite
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -84,11 +84,13 @@ fun HomeScreen(
     onShowQsGuideDialogChange: (Boolean) -> Unit
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 112.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Minimal Executive Top Header
+        // Minimal Executive Liquid Glass Top Header
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -107,20 +109,22 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                IconButton(
+                LiquidGlassPill(
                     onClick = { onShowQsGuideDialogChange(true) },
+                    isCircle = true,
                     modifier = Modifier.testTag("home_qs_help_button")
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.HelpOutline,
                         contentDescription = stringResource(R.string.qs_guide_dialog_title),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
         }
 
-        // Default Account Graphite Card or Clean Empty State
+        // Default Account Dark Graphite Liquid Glass Card or Frosted Empty State
         item {
             val defaultAccount = uiState.defaultAccount
             if (defaultAccount == null) {
@@ -135,7 +139,7 @@ fun HomeScreen(
             }
         }
 
-        // Control Center & Home Screen Shortcut Setup Card
+        // Control Center & Home Screen Shortcut Setup Glass Card
         item {
             ControlCenterShortcutsCard(
                 onRequestAddQsTile = onRequestAddQsTile,
@@ -161,7 +165,10 @@ fun HomeScreen(
                         onClick = onSeeAllHistory,
                         modifier = Modifier.testTag("home_see_all_history")
                     ) {
-                        Text(stringResource(R.string.home_see_all))
+                        Text(
+                            text = stringResource(R.string.home_see_all),
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                 }
             }
@@ -174,8 +181,6 @@ fun HomeScreen(
                 )
             }
         }
-
-        item { Spacer(modifier = Modifier.height(12.dp)) }
     }
 
     if (showQsGuideDialog) {
@@ -191,22 +196,26 @@ fun HomeScreen(
             title = {
                 Text(
                     text = stringResource(R.string.qs_guide_dialog_title),
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = stringResource(R.string.qs_guide_step_1),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = stringResource(R.string.qs_guide_step_2),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = stringResource(R.string.qs_guide_step_3),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             },
@@ -221,10 +230,10 @@ fun HomeScreen(
 
 @Composable
 private fun EmptyAccountHeroCard(onAddFirstAccount: () -> Unit) {
-    Card(
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    LiquidGlassCard(
+        cornerRadius = 26.dp,
+        variant = LiquidGlassVariant.Elevated,
+        shadowElevation = 10.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -232,19 +241,16 @@ private fun EmptyAccountHeroCard(onAddFirstAccount: () -> Unit) {
                 .fillMaxWidth()
                 .padding(22.dp)
         ) {
-            Surface(
-                modifier = Modifier.size(52.dp),
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer
+            LiquidGlassIconBadge(
+                size = 54.dp,
+                shape = RoundedCornerShape(16.dp)
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Filled.QrCode2,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Filled.QrCode2,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp)
+                )
             }
             Spacer(modifier = Modifier.height(16.dp))
             Text(
@@ -265,7 +271,7 @@ private fun EmptyAccountHeroCard(onAddFirstAccount: () -> Unit) {
                     .fillMaxWidth()
                     .height(52.dp)
                     .testTag("home_add_first_account_button"),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(
                     imageVector = Icons.Filled.Add,
@@ -303,149 +309,143 @@ private fun DefaultAccountHeroCard(
         staticQrBitmap = result.second
     }
 
-    // Executive Graphite Card (neutral, sleek, never flashy)
-    val cardGradient = Brush.linearGradient(
-        colors = listOf(
-            Color(0xFF181D27),
-            Color(0xFF262F3F)
-        )
-    )
-
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        shadowElevation = 4.dp,
+    // Sculpted Smoked-Graphite Liquid Glass Card with AGSL SDF rim + tilt reflection
+    LiquidGlassCard(
+        cornerRadius = 28.dp,
+        variant = LiquidGlassVariant.HeroGraphite,
+        shadowElevation = 14.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(cardGradient)
                 .padding(20.dp)
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        BankLogoBadge(
+                            bankBin = account.bankBin,
+                            bankShortName = account.bankShortName,
+                            logoUrl = resolvedLogo,
+                            width = 62.dp,
+                            height = 34.dp,
+                            cornerRadius = 9.dp
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = Color.White.copy(alpha = 0.16f),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
                         ) {
-                            BankLogoBadge(
-                                bankBin = account.bankBin,
-                                bankShortName = account.bankShortName,
-                                logoUrl = resolvedLogo,
-                                width = 62.dp,
-                                height = 34.dp,
-                                cornerRadius = 8.dp
+                            Text(
+                                text = stringResource(R.string.accounts_default_badge),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                             )
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = Color.White.copy(alpha = 0.14f)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.accounts_default_badge),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.92f),
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                )
-                            }
                         }
+                    }
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
+                    Text(
+                        text = account.alias.ifBlank { account.bankShortName },
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = VndFormatter.maskAccountForDisplay(account.accountNumber),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                        color = Color.White.copy(alpha = 0.92f)
+                    )
+                    if (account.accountHolder.isNotBlank()) {
                         Text(
-                            text = account.alias.ifBlank { account.bankShortName },
-                            style = MaterialTheme.typography.titleLarge,
-                            color = Color.White,
+                            text = account.accountHolder.uppercase(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White.copy(alpha = 0.78f),
+                            modifier = Modifier.padding(top = 2.dp),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Text(
-                            text = VndFormatter.maskAccountForDisplay(account.accountNumber),
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                            color = Color.White.copy(alpha = 0.88f)
-                        )
-                        if (account.accountHolder.isNotBlank()) {
-                            Text(
-                                text = account.accountHolder.uppercase(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = Color.White.copy(alpha = 0.68f),
-                                modifier = Modifier.padding(top = 2.dp),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                // Mini Scannable Static QR Preview (strictly pure white canvas)
+                Surface(
+                    onClick = {
+                        if (staticPayload.isNotEmpty()) {
+                            onOpenStaticQr(account, staticPayload)
+                        }
+                    },
+                    shape = RoundedCornerShape(16.dp),
+                    color = QrCanvasPureWhite,
+                    shadowElevation = 4.dp,
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.7f)),
+                    modifier = Modifier
+                        .size(94.dp)
+                        .testTag("home_static_qr_thumbnail")
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val bmp = staticQrBitmap
+                        if (bmp != null) {
+                            Image(
+                                bitmap = bmp.asImageBitmap(),
+                                contentDescription = stringResource(R.string.home_static_qr_hint),
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.QrCode2,
+                                contentDescription = null,
+                                tint = Color.Black,
+                                modifier = Modifier.size(44.dp)
                             )
                         }
                     }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    // Mini Scannable Static QR Preview
-                    Surface(
-                        onClick = {
-                            if (staticPayload.isNotEmpty()) {
-                                onOpenStaticQr(account, staticPayload)
-                            }
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        color = QrCanvasPureWhite,
-                        modifier = Modifier
-                            .size(94.dp)
-                            .testTag("home_static_qr_thumbnail")
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(6.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val bmp = staticQrBitmap
-                            if (bmp != null) {
-                                Image(
-                                    bitmap = bmp.asImageBitmap(),
-                                    contentDescription = stringResource(R.string.home_static_qr_hint),
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Filled.QrCode2,
-                                    contentDescription = null,
-                                    tint = Color.Black,
-                                    modifier = Modifier.size(44.dp)
-                                )
-                            }
-                        }
-                    }
                 }
+            }
 
-                Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
-                Button(
-                    onClick = onLaunchPopup,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                        .testTag("home_launch_popup_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = Color(0xFF181D27)
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Bolt,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.home_launch_popup),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
-                    )
-                }
+            Button(
+                onClick = onLaunchPopup,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .testTag("home_launch_popup_button"),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.White.copy(alpha = 0.96f),
+                    contentColor = Color(0xFF0F172A)
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Bolt,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.home_launch_popup),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                )
             }
         }
     }
@@ -457,10 +457,11 @@ private fun ControlCenterShortcutsCard(
     onRequestPinShortcut: () -> Unit,
     onOpenGuide: () -> Unit
 ) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    val palette = LiquidGlassTheme.palette
+    LiquidGlassCard(
+        cornerRadius = 24.dp,
+        variant = LiquidGlassVariant.Standard,
+        shadowElevation = 8.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -470,21 +471,18 @@ private fun ControlCenterShortcutsCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Surface(
-                    modifier = Modifier.size(40.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer
+                LiquidGlassIconBadge(
+                    size = 44.dp,
+                    shape = RoundedCornerShape(14.dp)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Filled.Tune,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Filled.Tune,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -516,7 +514,7 @@ private fun ControlCenterShortcutsCard(
                     .fillMaxWidth()
                     .height(48.dp)
                     .testTag("home_add_qs_tile_button"),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(
                     imageVector = Icons.Filled.Tune,
@@ -533,25 +531,31 @@ private fun ControlCenterShortcutsCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                FilledTonalButton(
+                LiquidGlassPill(
                     onClick = onRequestPinShortcut,
+                    cornerRadius = 16.dp,
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
-                        .testTag("home_pin_shortcut_button"),
-                    shape = RoundedCornerShape(12.dp)
+                        .testTag("home_pin_shortcut_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.AddToHomeScreen,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.home_pin_shortcut),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.AddToHomeScreen,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.home_pin_shortcut),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
 
                 OutlinedButton(
@@ -559,7 +563,11 @@ private fun ControlCenterShortcutsCard(
                     modifier = Modifier
                         .height(48.dp)
                         .testTag("home_guide_button"),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, palette.specularRimMid),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
                 ) {
                     Text("Hướng dẫn")
                 }
@@ -576,11 +584,11 @@ fun RecentHistoryRowCard(
 ) {
     val logoUrl = BankCatalog.resolveLogoUrl(record.bankBin, record.bankLogoUrl, allBanks)
 
-    Surface(
+    LiquidGlassCard(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        cornerRadius = 20.dp,
+        variant = LiquidGlassVariant.Standard,
+        shadowElevation = 4.dp,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("history_item_${record.id}")
@@ -597,7 +605,7 @@ fun RecentHistoryRowCard(
                 logoUrl = logoUrl,
                 width = 52.dp,
                 height = 34.dp,
-                cornerRadius = 8.dp
+                cornerRadius = 9.dp
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {

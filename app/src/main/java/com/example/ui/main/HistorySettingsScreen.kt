@@ -1,9 +1,6 @@
 package com.example.ui.main
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,16 +26,13 @@ import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,6 +57,11 @@ import com.example.data.QrHistoryEntity
 import com.example.data.UserPreferences
 import com.example.qr.VndFormatter
 import com.example.ui.components.BankLogoBadge
+import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.LiquidGlassIconBadge
+import com.example.ui.components.LiquidGlassPill
+import com.example.ui.components.LiquidGlassVariant
+import com.example.ui.theme.LiquidGlassTheme
 
 @Composable
 fun HistorySettingsScreen(
@@ -80,6 +80,7 @@ fun HistorySettingsScreen(
 ) {
     var noteDraft by remember { mutableStateOf(preferences.defaultTransferNote) }
     var showClearConfirm by remember { mutableStateOf(false) }
+    val palette = LiquidGlassTheme.palette
 
     LaunchedEffect(preferences.defaultTransferNote) {
         if (noteDraft != preferences.defaultTransferNote) {
@@ -88,8 +89,10 @@ fun HistorySettingsScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 112.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
@@ -100,12 +103,12 @@ fun HistorySettingsScreen(
             )
         }
 
-        // QR Display Mode Card (Dual Mode: Offline + Logo vs VietQR.io Template)
+        // QR Display Mode Glass Card (Dual Mode: Offline + Logo vs VietQR.io Template)
         item {
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            LiquidGlassCard(
+                cornerRadius = 24.dp,
+                variant = LiquidGlassVariant.Standard,
+                shadowElevation = 8.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -136,7 +139,7 @@ fun HistorySettingsScreen(
                         onClick = { onSelectQrDisplayMode(QrDisplayMode.VIETQR_TEMPLATE) }
                     )
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(color = palette.dividerColor)
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -146,7 +149,8 @@ fun HistorySettingsScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.setting_sync_banks),
-                                style = MaterialTheme.typography.titleSmall
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "Hiện có ${allBanks.size} ngân hàng & ví điện tử (gồm MoMo)",
@@ -155,40 +159,42 @@ fun HistorySettingsScreen(
                             )
                         }
                         Spacer(modifier = Modifier.width(8.dp))
-                        FilledTonalButton(
-                            onClick = onSyncBanksNow,
-                            enabled = !isSyncingBanks,
-                            modifier = Modifier
-                                .height(48.dp)
-                                .testTag("setting_sync_banks_button"),
-                            shape = RoundedCornerShape(12.dp)
+                        LiquidGlassPill(
+                            onClick = { if (!isSyncingBanks) onSyncBanksNow() },
+                            cornerRadius = 16.dp,
+                            modifier = Modifier.testTag("setting_sync_banks_button")
                         ) {
-                            if (isSyncingBanks) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(16.dp),
-                                    strokeWidth = 2.dp
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Filled.Sync,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 14.dp)
+                            ) {
+                                if (isSyncingBanks) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(16.dp),
+                                        strokeWidth = 2.dp
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Filled.Sync,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Đồng bộ", style = MaterialTheme.typography.labelLarge)
                             }
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Đồng bộ")
                         }
                     }
                 }
             }
         }
 
-        // Popup Utility Settings Card
+        // Popup Utility Settings Glass Card
         item {
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            LiquidGlassCard(
+                cornerRadius = 24.dp,
+                variant = LiquidGlassVariant.Standard,
+                shadowElevation = 8.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -207,17 +213,20 @@ fun HistorySettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.BrightnessHigh,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(22.dp)
-                        )
+                        LiquidGlassIconBadge(size = 40.dp, shape = CircleShape) {
+                            Icon(
+                                imageVector = Icons.Filled.BrightnessHigh,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.setting_auto_brightness),
-                                style = MaterialTheme.typography.titleSmall
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.setting_auto_brightness_desc),
@@ -232,23 +241,26 @@ fun HistorySettingsScreen(
                         )
                     }
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(color = palette.dividerColor)
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.ContentPaste,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(22.dp)
-                        )
+                        LiquidGlassIconBadge(size = 40.dp, shape = CircleShape) {
+                            Icon(
+                                imageVector = Icons.Filled.ContentPaste,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.setting_clipboard),
-                                style = MaterialTheme.typography.titleSmall
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = stringResource(R.string.setting_clipboard_desc),
@@ -263,12 +275,13 @@ fun HistorySettingsScreen(
                         )
                     }
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(color = palette.dividerColor)
 
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             text = stringResource(R.string.setting_default_note),
-                            style = MaterialTheme.typography.titleSmall
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         OutlinedTextField(
                             value = noteDraft,
@@ -276,9 +289,20 @@ fun HistorySettingsScreen(
                                 noteDraft = it.take(40)
                                 onSaveDefaultNote(noteDraft)
                             },
-                            placeholder = { Text(stringResource(R.string.setting_default_note_hint)) },
+                            placeholder = {
+                                Text(
+                                    text = stringResource(R.string.setting_default_note_hint),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                            ),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("setting_default_note_input")
@@ -316,10 +340,10 @@ fun HistorySettingsScreen(
 
         if (history.isEmpty()) {
             item {
-                Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                LiquidGlassCard(
+                    cornerRadius = 24.dp,
+                    variant = LiquidGlassVariant.Standard,
+                    shadowElevation = 6.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -328,23 +352,18 @@ fun HistorySettingsScreen(
                             .padding(28.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Surface(
-                            modifier = Modifier.size(52.dp),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceVariant
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Filled.History,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                        LiquidGlassIconBadge(size = 54.dp, shape = CircleShape) {
+                            Icon(
+                                imageVector = Icons.Filled.History,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = stringResource(R.string.history_empty_title),
                             style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -360,11 +379,11 @@ fun HistorySettingsScreen(
         } else {
             items(history, key = { it.id }) { record ->
                 val logoUrl = BankCatalog.resolveLogoUrl(record.bankBin, record.bankLogoUrl, allBanks)
-                Surface(
+                LiquidGlassCard(
                     onClick = { onOpenHistoryQr(record) },
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    cornerRadius = 20.dp,
+                    variant = LiquidGlassVariant.Standard,
+                    shadowElevation = 4.dp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("full_history_item_${record.id}")
@@ -381,7 +400,7 @@ fun HistorySettingsScreen(
                             logoUrl = logoUrl,
                             width = 52.dp,
                             height = 34.dp,
-                            cornerRadius = 8.dp
+                            cornerRadius = 9.dp
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
@@ -427,15 +446,23 @@ fun HistorySettingsScreen(
                 }
             }
         }
-
-        item { Spacer(modifier = Modifier.height(16.dp)) }
     }
 
     if (showClearConfirm) {
         AlertDialog(
             onDismissRequest = { showClearConfirm = false },
-            title = { Text("Xóa toàn bộ lịch sử?") },
-            text = { Text("Tất cả bản ghi mã VietQR đã tạo sẽ bị xóa khỏi thiết bị.") },
+            title = {
+                Text(
+                    text = "Xóa toàn bộ lịch sử?",
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
+            text = {
+                Text(
+                    text = "Tất cả bản ghi mã VietQR đã tạo sẽ bị xóa khỏi thiết bị.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
             confirmButton = {
                 Button(
                     onClick = {
@@ -463,20 +490,14 @@ private fun QrModeOptionRow(
     tag: String,
     onClick: () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = if (selected) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        },
-        border = BorderStroke(
-            width = if (selected) 1.5.dp else 1.dp,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-        ),
+    LiquidGlassCard(
+        onClick = onClick,
+        cornerRadius = 18.dp,
+        variant = if (selected) LiquidGlassVariant.Elevated else LiquidGlassVariant.Standard,
+        highlightedBorder = selected,
+        shadowElevation = if (selected) 4.dp else 1.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .testTag(tag)
     ) {
         Row(

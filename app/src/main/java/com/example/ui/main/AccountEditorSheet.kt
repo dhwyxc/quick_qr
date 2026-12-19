@@ -3,7 +3,6 @@ package com.example.ui.main
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,12 +29,11 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -63,6 +61,10 @@ import com.example.data.BankInfo
 import com.example.qr.QrImageDecoder
 import com.example.qr.QrImportResult
 import com.example.ui.components.BankLogoBadge
+import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.LiquidGlassPill
+import com.example.ui.components.LiquidGlassVariant
+import com.example.ui.theme.LiquidGlassTheme
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,6 +79,7 @@ fun AccountEditorSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val palette = LiquidGlassTheme.palette
 
     val initialBank = remember(editingAccount, allBanks) {
         editingAccount?.let { BankCatalog.findByBin(it.bankBin, allBanks) }
@@ -107,6 +110,15 @@ fun AccountEditorSheet(
     val errInvalidAccount = stringResource(R.string.error_invalid_account)
     val msgNotVietQr = stringResource(R.string.msg_qr_not_vietqr)
     val msgNotFound = stringResource(R.string.msg_qr_not_found)
+
+    val textFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+        focusedBorderColor = MaterialTheme.colorScheme.primary,
+        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+        focusedLabelColor = MaterialTheme.colorScheme.primary,
+        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 
     // Zero-permission Android Photo Picker to decode existing bank/MoMo QR screenshots
     val photoPickerLauncher = rememberLauncherForActivityResult(
@@ -153,7 +165,9 @@ fun AccountEditorSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+        containerColor = palette.popupFallbackFillTop,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Column(
             modifier = Modifier
@@ -174,56 +188,69 @@ fun AccountEditorSheet(
                     } else {
                         stringResource(R.string.accounts_edit)
                     },
-                    style = MaterialTheme.typography.headlineSmall
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
-                IconButton(onClick = onDismiss) {
+                LiquidGlassPill(
+                    onClick = onDismiss,
+                    isCircle = true
+                ) {
                     Icon(
                         imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.action_close)
+                        contentDescription = stringResource(R.string.action_close),
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
 
             // Import from existing Bank / MoMo QR Image via zero-permission Photo Picker
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            LiquidGlassCard(
+                cornerRadius = 20.dp,
+                variant = LiquidGlassVariant.Elevated,
+                shadowElevation = 4.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(12.dp),
+                        .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    FilledTonalButton(
+                    LiquidGlassPill(
                         onClick = {
-                            photoPickerLauncher.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                            )
+                            if (!isDecodingImage) {
+                                photoPickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            }
                         },
-                        enabled = !isDecodingImage,
+                        selected = true,
+                        cornerRadius = 16.dp,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
-                            .testTag("editor_import_qr_image_button"),
-                        shape = RoundedCornerShape(12.dp)
+                            .testTag("editor_import_qr_image_button")
                     ) {
-                        if (isDecodingImage) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Filled.QrCodeScanner,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (isDecodingImage) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Filled.QrCodeScanner,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.editor_import_qr_button),
+                                style = MaterialTheme.typography.labelLarge
                             )
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.editor_import_qr_button))
                     }
                     Text(
                         text = stringResource(R.string.editor_import_qr_hint),
@@ -232,7 +259,7 @@ fun AccountEditorSheet(
                     )
                     importFeedback?.let { feedback ->
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.secondaryContainer,
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -278,7 +305,8 @@ fun AccountEditorSheet(
                     label = { Text(stringResource(R.string.field_custom_bin)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = textFieldColors,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("editor_custom_bin_input")
@@ -291,26 +319,39 @@ fun AccountEditorSheet(
                     },
                     label = { Text(stringResource(R.string.field_custom_bank_name)) },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = textFieldColors,
                     modifier = Modifier.fillMaxWidth()
                 )
             } else {
                 OutlinedTextField(
                     value = bankSearchQuery,
                     onValueChange = { bankSearchQuery = it },
-                    placeholder = { Text("Tìm VCB, TCB, MB, MoMo, ViettelMoney...") },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    placeholder = {
+                        Text(
+                            text = "Tìm VCB, TCB, MB, MoMo, ViettelMoney...",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = textFieldColors,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("editor_bank_search_input")
                 )
 
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                LiquidGlassCard(
+                    cornerRadius = 18.dp,
+                    variant = LiquidGlassVariant.Standard,
+                    shadowElevation = 2.dp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 220.dp)
@@ -326,7 +367,7 @@ fun AccountEditorSheet(
                                         errorMessage = null
                                     }
                                     .background(
-                                        if (isSelected) MaterialTheme.colorScheme.secondaryContainer
+                                        if (isSelected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)
                                         else Color.Transparent
                                     )
                                     .padding(horizontal = 12.dp, vertical = 10.dp)
@@ -380,7 +421,8 @@ fun AccountEditorSheet(
                     keyboardType = KeyboardType.Ascii,
                     capitalization = KeyboardCapitalization.Characters
                 ),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = textFieldColors,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("editor_account_number_input")
@@ -392,7 +434,8 @@ fun AccountEditorSheet(
                 label = { Text(stringResource(R.string.field_account_holder)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = textFieldColors,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("editor_account_holder_input")
@@ -403,15 +446,17 @@ fun AccountEditorSheet(
                 onValueChange = { alias = it.take(30) },
                 label = { Text(stringResource(R.string.field_account_alias)) },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = textFieldColors,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("editor_account_alias_input")
             )
 
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            LiquidGlassCard(
+                cornerRadius = 16.dp,
+                variant = LiquidGlassVariant.Standard,
+                shadowElevation = 2.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -424,6 +469,7 @@ fun AccountEditorSheet(
                     Text(
                         text = stringResource(R.string.field_make_default),
                         style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
                     Switch(
@@ -498,7 +544,7 @@ fun AccountEditorSheet(
                     .fillMaxWidth()
                     .height(52.dp)
                     .testTag("editor_save_account_button"),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Text(stringResource(R.string.action_save))
             }

@@ -11,7 +11,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,12 +21,10 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -38,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.BrightnessHigh
+import androidx.compose.material.icons.outlined.BrightnessLow
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
@@ -50,13 +48,13 @@ import androidx.compose.material.icons.outlined.Notes
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,7 +65,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -89,6 +89,12 @@ import com.example.data.BankCatalog
 import com.example.data.QrDisplayMode
 import com.example.qr.VndFormatter
 import com.example.ui.components.BankLogoBadge
+import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.LiquidGlassIconBadge
+import com.example.ui.components.LiquidGlassKey
+import com.example.ui.components.LiquidGlassPill
+import com.example.ui.components.LiquidGlassVariant
+import com.example.ui.theme.LiquidGlassTheme
 import com.example.ui.theme.QrCanvasPureWhite
 import kotlinx.coroutines.delay
 
@@ -98,6 +104,7 @@ private val QUICK_NOTES = listOf("Cà phê", "Tiền ăn", "Thanh toán", "Chuy�
 @Composable
 fun QuickQrPopupOverlay(
     uiState: QuickQrPopupUiState,
+    isLiveBlurActive: Boolean,
     onDismiss: () -> Unit,
     onOpenSetup: () -> Unit,
     onToggleAccountPicker: () -> Unit,
@@ -124,119 +131,105 @@ fun QuickQrPopupOverlay(
         }
     }
 
-    Box(
+    LiquidGlassCard(
         modifier = Modifier
-            .fillMaxSize()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onDismiss
-            )
-            .safeDrawingPadding()
-            .imePadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center
+            .fillMaxWidth()
+            .heightIn(max = 720.dp)
+            .testTag("quick_qr_popup_card"),
+        cornerRadius = 30.dp,
+        variant = if (isLiveBlurActive) {
+            LiquidGlassVariant.PopupCrystal
+        } else {
+            LiquidGlassVariant.PopupFallback
+        },
+        shadowElevation = 0.dp
     ) {
-        Surface(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .widthIn(max = 460.dp)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = {}
-                )
-                .testTag("quick_qr_popup_card"),
-            shape = RoundedCornerShape(26.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            shadowElevation = 20.dp,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                .verticalScroll(rememberScrollState())
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-            ) {
-                AnimatedContent(
-                    targetState = uiState.stage,
-                    transitionSpec = {
-                        (fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) +
-                            scaleIn(initialScale = 0.96f, animationSpec = spring(stiffness = Spring.StiffnessMediumLow)))
-                            .togetherWith(fadeOut(spring(stiffness = Spring.StiffnessMedium)))
-                    },
-                    label = "popup_stage_transition"
-                ) { stage ->
-                    when (stage) {
-                        is PopupStage.Loading -> {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(240.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                            }
-                        }
-
-                        is PopupStage.NoAccounts -> {
-                            NoAccountsPopupContent(
-                                onOpenSetup = onOpenSetup,
-                                onDismiss = onDismiss
-                            )
-                        }
-
-                        is PopupStage.AmountEntry -> {
-                            AmountEntryPopupContent(
-                                uiState = uiState,
-                                onDismiss = onDismiss,
-                                onToggleAccountPicker = onToggleAccountPicker,
-                                onSelectAccount = onSelectAccount,
-                                onApplyClipboard = onApplyClipboard,
-                                onDismissClipboard = onDismissClipboard,
-                                onKeypadTap = onKeypadTap,
-                                onBackspace = onBackspace,
-                                onClearAmount = onClearAmount,
-                                onQuickAmountTap = onQuickAmountTap,
-                                onToggleNoteEditor = onToggleNoteEditor,
-                                onNoteChange = onNoteChange,
-                                onGenerateQr = onGenerateQr
-                            )
-                        }
-
-                        is PopupStage.QrDisplay -> {
-                            QrDisplayPopupContent(
-                                stage = stage,
-                                qrDisplayMode = uiState.qrDisplayMode,
-                                isBrightnessBoosted = uiState.shouldBoostBrightness,
-                                isExporting = uiState.isExporting,
-                                onToggleBrightness = onToggleBrightness,
-                                onShareQr = onShareQr,
-                                onSaveQr = onSaveQr,
-                                onEditAmount = onEditAmount,
-                                onDismiss = onDismiss
-                            )
+            AnimatedContent(
+                targetState = uiState.stage,
+                transitionSpec = {
+                    (fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) +
+                        scaleIn(initialScale = 0.96f, animationSpec = spring(stiffness = Spring.StiffnessMediumLow)))
+                        .togetherWith(fadeOut(spring(stiffness = Spring.StiffnessMedium)))
+                },
+                label = "popup_stage_transition"
+            ) { stage ->
+                when (stage) {
+                    is PopupStage.Loading -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(220.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         }
                     }
-                }
 
-                AnimatedVisibility(visible = uiState.statusMessage != null) {
-                    val message = uiState.statusMessage.orEmpty()
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer
-                    ) {
-                        Text(
-                            text = message,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                    is PopupStage.NoAccounts -> {
+                        NoAccountsPopupContent(
+                            onOpenSetup = onOpenSetup,
+                            onDismiss = onDismiss
                         )
                     }
+
+                    is PopupStage.AmountEntry -> {
+                        AmountEntryPopupContent(
+                            uiState = uiState,
+                            onDismiss = onDismiss,
+                            onToggleAccountPicker = onToggleAccountPicker,
+                            onSelectAccount = onSelectAccount,
+                            onApplyClipboard = onApplyClipboard,
+                            onDismissClipboard = onDismissClipboard,
+                            onKeypadTap = onKeypadTap,
+                            onBackspace = onBackspace,
+                            onClearAmount = onClearAmount,
+                            onQuickAmountTap = onQuickAmountTap,
+                            onToggleNoteEditor = onToggleNoteEditor,
+                            onNoteChange = onNoteChange,
+                            onGenerateQr = onGenerateQr
+                        )
+                    }
+
+                    is PopupStage.QrDisplay -> {
+                        QrDisplayPopupContent(
+                            stage = stage,
+                            qrDisplayMode = uiState.qrDisplayMode,
+                            isBrightnessBoosted = uiState.shouldBoostBrightness,
+                            isExporting = uiState.isExporting,
+                            onToggleBrightness = onToggleBrightness,
+                            onShareQr = onShareQr,
+                            onSaveQr = onSaveQr,
+                            onEditAmount = onEditAmount,
+                            onDismiss = onDismiss
+                        )
+                    }
+                }
+            }
+
+            AnimatedVisibility(visible = uiState.statusMessage != null) {
+                val message = uiState.statusMessage.orEmpty()
+                LiquidGlassCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    cornerRadius = 16.dp,
+                    variant = LiquidGlassVariant.Elevated,
+                    shadowElevation = 2.dp
+                ) {
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                    )
                 }
             }
         }
@@ -254,19 +247,13 @@ private fun NoAccountsPopupContent(
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Surface(
-            modifier = Modifier.size(60.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Filled.AccountBalance,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
+        LiquidGlassIconBadge(size = 64.dp, shape = CircleShape) {
+            Icon(
+                imageVector = Icons.Filled.AccountBalance,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp)
+            )
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
@@ -287,15 +274,19 @@ private fun NoAccountsPopupContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            OutlinedButton(
+            LiquidGlassPill(
                 onClick = onDismiss,
+                cornerRadius = 16.dp,
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp)
-                    .testTag("popup_close_empty_button"),
-                shape = RoundedCornerShape(14.dp)
+                    .testTag("popup_close_empty_button")
             ) {
-                Text(stringResource(R.string.action_close))
+                Text(
+                    text = stringResource(R.string.action_close),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
             Button(
                 onClick = onOpenSetup,
@@ -303,7 +294,7 @@ private fun NoAccountsPopupContent(
                     .weight(1.4f)
                     .height(48.dp)
                     .testTag("popup_open_setup_button"),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Text(stringResource(R.string.popup_open_setup))
             }
@@ -329,13 +320,21 @@ private fun AmountEntryPopupContent(
 ) {
     val account = uiState.selectedAccount
     val haptic = LocalHapticFeedback.current
+    val palette = LiquidGlassTheme.palette
+    val digitShadow = remember(palette.isDark) {
+        Shadow(
+            color = if (palette.isDark) Color(0x7A000000) else Color(0x66FFFFFF),
+            offset = Offset(0f, 1.5f),
+            blurRadius = 4f
+        )
+    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp)
+            .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)
     ) {
-        // Header: Official Bank Logo account switcher + Close button
+        // Header: Optical Glass Account Switcher + Close Lens
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -343,19 +342,17 @@ private fun AmountEntryPopupContent(
         ) {
             if (account != null) {
                 val logoUrl = BankCatalog.resolveLogoUrl(account.bankBin, account.bankLogoUrl, uiState.allBanks)
-                Surface(
+                LiquidGlassPill(
                     onClick = {
                         if (uiState.accounts.size > 1) onToggleAccountPicker()
                     },
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    cornerRadius = 18.dp,
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .testTag("popup_account_switcher")
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         BankLogoBadge(
@@ -387,7 +384,7 @@ private fun AmountEntryPopupContent(
                             Icon(
                                 imageVector = Icons.Filled.ExpandMore,
                                 contentDescription = "Đổi tài khoản",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -397,14 +394,16 @@ private fun AmountEntryPopupContent(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            IconButton(
+            LiquidGlassPill(
                 onClick = onDismiss,
+                isCircle = true,
                 modifier = Modifier.testTag("popup_close_button")
             ) {
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = stringResource(R.string.action_close),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -414,24 +413,18 @@ private fun AmountEntryPopupContent(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                    .padding(top = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 uiState.accounts.forEach { candidate ->
                     val selected = candidate.id == account?.id
                     val candidateLogo = BankCatalog.resolveLogoUrl(candidate.bankBin, candidate.bankLogoUrl, uiState.allBanks)
-                    Surface(
+                    LiquidGlassCard(
                         onClick = { onSelectAccount(candidate) },
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (selected) {
-                            MaterialTheme.colorScheme.secondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerLow
-                        },
-                        border = BorderStroke(
-                            1.dp,
-                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                        ),
+                        cornerRadius = 18.dp,
+                        variant = LiquidGlassVariant.Elevated,
+                        highlightedBorder = selected,
+                        shadowElevation = 2.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -475,16 +468,16 @@ private fun AmountEntryPopupContent(
             }
         }
 
-        // Clipboard Amount Suggestion Pill (refined Slate neutral)
+        // Clipboard Amount Suggestion Pill
         AnimatedVisibility(visible = uiState.clipboardSuggestionVnd != null) {
             val suggested = uiState.clipboardSuggestionVnd ?: 0L
-            Surface(
+            LiquidGlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 10.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                cornerRadius = 16.dp,
+                variant = LiquidGlassVariant.Elevated,
+                shadowElevation = 2.dp
             ) {
                 Row(
                     modifier = Modifier
@@ -497,14 +490,14 @@ private fun AmountEntryPopupContent(
                     Icon(
                         imageVector = Icons.Filled.ContentPaste,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "${stringResource(R.string.popup_clipboard_prefix)} ${VndFormatter.formatCurrency(suggested)}",
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -513,7 +506,7 @@ private fun AmountEntryPopupContent(
                         Icon(
                             imageVector = Icons.Filled.Close,
                             contentDescription = "Bỏ qua gợi ý Clipboard",
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -523,7 +516,7 @@ private fun AmountEntryPopupContent(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Large Tabular VND Amount Display
+        // Large High-Contrast Tabular VND Amount Display
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -538,19 +531,20 @@ private fun AmountEntryPopupContent(
                 Text(
                     text = if (hasAmount) VndFormatter.formatDigits(uiState.parsedAmountVnd) else "0",
                     style = MaterialTheme.typography.displayMedium.copy(
-                        fontSize = if (uiState.amountDigits.length >= 8) 32.sp else 38.sp
+                        fontSize = if (uiState.amountDigits.length >= 8) 32.sp else 38.sp,
+                        shadow = digitShadow
                     ),
                     color = if (hasAmount) {
                         MaterialTheme.colorScheme.onSurface
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f)
                     },
                     modifier = Modifier.testTag("popup_amount_display")
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "₫",
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineMedium.copy(shadow = digitShadow),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
@@ -570,7 +564,7 @@ private fun AmountEntryPopupContent(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Quick Denomination Chips
+        // Quick Denomination Liquid Glass Pills
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -578,39 +572,20 @@ private fun AmountEntryPopupContent(
         ) {
             items(QUICK_AMOUNTS) { preset ->
                 val active = uiState.parsedAmountVnd == preset
-                Surface(
+                LiquidGlassPill(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onQuickAmountTap(preset)
                     },
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (active) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerLow
-                    },
-                    border = BorderStroke(
-                        1.dp,
-                        if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                    ),
+                    selected = active,
+                    cornerRadius = 24.dp,
                     modifier = Modifier.testTag("preset_chip_$preset")
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .height(48.dp)
-                            .padding(horizontal = 14.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = VndFormatter.formatShortChip(preset),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (active) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            }
-                        )
-                    }
+                    Text(
+                        text = VndFormatter.formatShortChip(preset),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
                 }
             }
         }
@@ -618,11 +593,9 @@ private fun AmountEntryPopupContent(
         Spacer(modifier = Modifier.height(10.dp))
 
         // Optional Transfer Note Toggle & Editor
-        Surface(
+        LiquidGlassPill(
             onClick = onToggleNoteEditor,
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            cornerRadius = 16.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("popup_note_toggle")
@@ -630,13 +603,13 @@ private fun AmountEntryPopupContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Notes,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -671,33 +644,35 @@ private fun AmountEntryPopupContent(
                 OutlinedTextField(
                     value = uiState.transferNote,
                     onValueChange = onNoteChange,
-                    placeholder = { Text("VD: Tien ca phe, Thanh toan...") },
+                    placeholder = {
+                        Text(
+                            text = "VD: Tien ca phe, Thanh toan...",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("popup_note_input")
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(QUICK_NOTES) { sample ->
-                        Surface(
+                        LiquidGlassPill(
                             onClick = { onNoteChange(sample) },
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            cornerRadius = 24.dp
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .height(48.dp)
-                                    .padding(horizontal = 12.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = sample,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
+                            Text(
+                                text = sample,
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.padding(horizontal = 14.dp)
+                            )
                         }
                     }
                 }
@@ -706,7 +681,7 @@ private fun AmountEntryPopupContent(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Fast Custom Numeric Keypad with "000" key for VND
+        // Curved 3D Liquid Glass Lens Numeric Keypad with "000" key for VND
         val rows = listOf(
             listOf("1", "2", "3"),
             listOf("4", "5", "6"),
@@ -721,62 +696,59 @@ private fun AmountEntryPopupContent(
                 ) {
                     rowKeys.forEach { key ->
                         if (key == "DEL") {
-                            Surface(
+                            LiquidGlassKey(
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     onBackspace()
                                 },
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                emphasized = true,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(50.dp)
+                                    .height(52.dp)
                                     .testTag("keypad_backspace")
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            imageVector = Icons.AutoMirrored.Filled.Backspace,
-                                            contentDescription = "Xóa một số",
-                                            tint = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.size(20.dp)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.Backspace,
+                                        contentDescription = "Xóa một số",
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    if (uiState.amountDigits.isNotEmpty()) {
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = "C",
+                                            style = MaterialTheme.typography.labelLarge.copy(
+                                                fontWeight = FontWeight.Bold
+                                            ),
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier
+                                                .clickable(onClick = onClearAmount)
+                                                .padding(horizontal = 4.dp, vertical = 2.dp)
                                         )
-                                        if (uiState.amountDigits.isNotEmpty()) {
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(
-                                                text = "C",
-                                                style = MaterialTheme.typography.labelLarge,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier
-                                                    .clickable(onClick = onClearAmount)
-                                                    .padding(4.dp)
-                                            )
-                                        }
                                     }
                                 }
                             }
                         } else {
-                            Surface(
+                            LiquidGlassKey(
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     onKeypadTap(key)
                                 },
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                emphasized = key == "000",
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(50.dp)
+                                    .height(52.dp)
                                     .testTag("keypad_$key")
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(
-                                        text = key,
-                                        style = MaterialTheme.typography.titleLarge.copy(
-                                            fontWeight = FontWeight.Bold
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
+                                Text(
+                                    text = key,
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        shadow = digitShadow
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
                             }
                         }
                     }
@@ -784,9 +756,9 @@ private fun AmountEntryPopupContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        // Primary Graphite CTA: Generate Instant VietQR
+        // Primary High-Contrast CTA: Generate Instant VietQR (concentric 18dp corner inside 30dp shell)
         Button(
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -794,9 +766,9 @@ private fun AmountEntryPopupContent(
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(54.dp)
+                .height(52.dp)
                 .testTag("popup_generate_qr_button"),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -814,7 +786,7 @@ private fun AmountEntryPopupContent(
                 } else {
                     stringResource(R.string.popup_generate_qr)
                 },
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
             )
         }
     }
@@ -833,17 +805,18 @@ private fun QrDisplayPopupContent(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val palette = LiquidGlassTheme.palette
     var templateFailed by remember(stage.quickLinkUrl, qrDisplayMode) { mutableStateOf(false) }
     val showVietQrTemplate = qrDisplayMode == QrDisplayMode.VIETQR_TEMPLATE &&
         stage.quickLinkUrl.isNotBlank() &&
         !templateFailed
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        // Minimalist neutral top header with official Bank Logo + Brightness toggle + Close
+        // Glass Top Bar: Official Bank Logo + Brightness Pill + Close Lens
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 10.dp),
+                .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -876,51 +849,44 @@ private fun QrDisplayPopupContent(
                 }
             }
 
-            Surface(
+            LiquidGlassPill(
                 onClick = onToggleBrightness,
-                shape = RoundedCornerShape(50),
-                color = if (isBrightnessBoosted) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerLow
-                },
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                selected = isBrightnessBoosted,
+                isCircle = true,
                 modifier = Modifier.testTag("popup_brightness_toggle")
             ) {
-                Row(
-                    modifier = Modifier
-                        .height(48.dp)
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.BrightnessHigh,
-                        contentDescription = stringResource(R.string.popup_brightness_active),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = if (isBrightnessBoosted) "Sáng tối đa" else "Độ sáng",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                Icon(
+                    imageVector = if (isBrightnessBoosted) {
+                        Icons.Filled.BrightnessHigh
+                    } else {
+                        Icons.Outlined.BrightnessLow
+                    },
+                    contentDescription = if (isBrightnessBoosted) {
+                        stringResource(R.string.popup_brightness_active)
+                    } else {
+                        stringResource(R.string.setting_auto_brightness)
+                    },
+                    modifier = Modifier.size(20.dp)
+                )
             }
 
-            IconButton(
+            Spacer(modifier = Modifier.width(6.dp))
+
+            LiquidGlassPill(
                 onClick = onDismiss,
+                isCircle = true,
                 modifier = Modifier.testTag("popup_qr_close_button")
             ) {
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = stringResource(R.string.action_close),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
 
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = palette.dividerColor)
 
         Column(
             modifier = Modifier
@@ -929,10 +895,11 @@ private fun QrDisplayPopupContent(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (showVietQrTemplate) {
-                // Mode 2: Official img.vietqr.io compact2 template with seamless offline fallback
+                // Mode 2: Official img.vietqr.io compact2 template on strictly opaque pure white
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(22.dp),
                     color = QrCanvasPureWhite,
+                    shadowElevation = 4.dp,
                     border = BorderStroke(1.dp, Color(0xFFE4E7EC)),
                     modifier = Modifier
                         .fillMaxWidth(0.92f)
@@ -952,7 +919,6 @@ private fun QrDisplayPopupContent(
                             .padding(8.dp)
                             .testTag("popup_qr_template_image"),
                         loading = {
-                            // Show instant local offline QR while remote template loads
                             Box(
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
@@ -973,10 +939,11 @@ private fun QrDisplayPopupContent(
                     )
                 }
             } else {
-                // Mode 1 (Default & Offline Fallback): Crisp black-on-white ZXing QR + Official Bank Logo
+                // Mode 1 (Default & Offline Fallback): Crisp black-on-white ZXing QR
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(22.dp),
                     color = QrCanvasPureWhite,
+                    shadowElevation = 4.dp,
                     border = BorderStroke(1.dp, Color(0xFFE4E7EC)),
                     modifier = Modifier
                         .fillMaxWidth(0.84f)
@@ -1010,14 +977,15 @@ private fun QrDisplayPopupContent(
                         modifier = Modifier.testTag("popup_qr_amount_text")
                     )
                 } else {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.secondaryContainer
+                    LiquidGlassCard(
+                        cornerRadius = 24.dp,
+                        variant = LiquidGlassVariant.Elevated,
+                        shadowElevation = 2.dp
                     ) {
                         Text(
                             text = stringResource(R.string.popup_static_badge),
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                         )
                     }
@@ -1041,10 +1009,11 @@ private fun QrDisplayPopupContent(
                 )
 
                 if (stage.transferNote.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow
+                    Spacer(modifier = Modifier.height(8.dp))
+                    LiquidGlassCard(
+                        cornerRadius = 12.dp,
+                        variant = LiquidGlassVariant.Elevated,
+                        shadowElevation = 1.dp
                     ) {
                         Text(
                             text = "Nội dung: ${stage.transferNote}",
@@ -1057,48 +1026,56 @@ private fun QrDisplayPopupContent(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = palette.dividerColor)
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Quick Actions: Share & Save
+            // Quick Actions: Share & Save in Liquid Glass Pills
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                FilledTonalButton(
-                    onClick = onShareQr,
-                    enabled = !isExporting,
+                LiquidGlassPill(
+                    onClick = { if (!isExporting) onShareQr() },
+                    cornerRadius = 16.dp,
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
-                        .testTag("popup_share_button"),
-                    shape = RoundedCornerShape(12.dp)
+                        .testTag("popup_share_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Share,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.popup_share_qr))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Filled.Share,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.popup_share_qr),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
                 }
 
-                FilledTonalButton(
-                    onClick = onSaveQr,
-                    enabled = !isExporting,
+                LiquidGlassPill(
+                    onClick = { if (!isExporting) onSaveQr() },
+                    cornerRadius = 16.dp,
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
-                        .testTag("popup_save_button"),
-                    shape = RoundedCornerShape(12.dp)
+                        .testTag("popup_save_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Download,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.popup_save_qr))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Filled.Download,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.popup_save_qr),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
                 }
             }
 
@@ -1110,7 +1087,11 @@ private fun QrDisplayPopupContent(
                         .fillMaxWidth()
                         .height(48.dp)
                         .testTag("popup_edit_amount_button"),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, palette.specularRimMid),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Edit,

@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Bolt
@@ -30,8 +32,6 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -46,6 +46,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -56,6 +60,12 @@ import com.example.data.BankCatalog
 import com.example.data.QrHistoryEntity
 import com.example.qr.QuickShortcutsHelper
 import com.example.qr.QuickTileRequestOutcome
+import com.example.ui.components.FloatingLiquidNavBar
+import com.example.ui.components.FloatingNavItem
+import com.example.ui.components.LiquidGlassBackdrop
+import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.LiquidGlassVariant
+import com.example.ui.components.ProvideTiltLightSensor
 import com.example.ui.main.AccountEditorSheet
 import com.example.ui.main.AccountsScreen
 import com.example.ui.main.HistorySettingsScreen
@@ -166,192 +176,249 @@ class MainActivity : ComponentActivity() {
             }
 
             QrNhanhTheme {
-                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                    val useNavigationRail = maxWidth >= 600.dp
+                ProvideTiltLightSensor {
+                    val navItems = AppTab.entries.map { tab ->
+                        FloatingNavItem(
+                            id = tab.name,
+                            label = stringResource(tab.labelRes),
+                            selectedIcon = tab.selectedIcon,
+                            unselectedIcon = tab.unselectedIcon,
+                            testTag = tab.tag
+                        )
+                    }
+                    val backdropGraphicsLayer = rememberGraphicsLayer()
 
-                    Scaffold(
-                        modifier = Modifier.fillMaxSize(),
-                        contentWindowInsets = WindowInsets.safeDrawing,
-                        containerColor = MaterialTheme.colorScheme.background,
-                        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-                        floatingActionButton = {
-                            if (uiState.defaultAccount != null && selectedTab != AppTab.HOME) {
-                                FloatingActionButton(
-                                    onClick = { openQuickPopup() },
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.testTag("fab_quick_qr")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Bolt,
-                                        contentDescription = stringResource(R.string.home_launch_popup)
-                                    )
-                                }
-                            }
-                        },
-                        bottomBar = {
-                            if (!useNavigationRail) {
-                                NavigationBar(
-                                    containerColor = MaterialTheme.colorScheme.surface
-                                ) {
-                                    AppTab.entries.forEach { tab ->
-                                        val isSelected = selectedTab == tab
-                                        NavigationBarItem(
-                                            selected = isSelected,
-                                            onClick = { selectedTab = tab },
-                                            icon = {
-                                                Icon(
-                                                    imageVector = if (isSelected) tab.selectedIcon else tab.unselectedIcon,
-                                                    contentDescription = stringResource(tab.labelRes)
-                                                )
-                                            },
-                                            label = { Text(stringResource(tab.labelRes)) },
-                                            modifier = Modifier.testTag(tab.tag)
+                    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                        val useNavigationRail = maxWidth >= 600.dp
+
+                        Scaffold(
+                            modifier = Modifier.fillMaxSize(),
+                            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                            containerColor = Color.Transparent,
+                            contentColor = MaterialTheme.colorScheme.onBackground,
+                            snackbarHost = {
+                                SnackbarHost(
+                                    hostState = snackbarHostState,
+                                    modifier = if (useNavigationRail) {
+                                        Modifier.navigationBarsPadding()
+                                    } else {
+                                        Modifier
+                                            .navigationBarsPadding()
+                                            .padding(bottom = 84.dp)
+                                    }
+                                )
+                            },
+                            floatingActionButton = {
+                                if (uiState.defaultAccount != null && selectedTab != AppTab.HOME) {
+                                    FloatingActionButton(
+                                        onClick = { openQuickPopup() },
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        shape = RoundedCornerShape(20.dp),
+                                        modifier = Modifier
+                                            .then(
+                                                if (useNavigationRail) {
+                                                    Modifier.navigationBarsPadding()
+                                                } else {
+                                                    Modifier
+                                                        .navigationBarsPadding()
+                                                        .padding(bottom = 84.dp)
+                                                }
+                                            )
+                                            .testTag("fab_quick_qr")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Bolt,
+                                            contentDescription = stringResource(R.string.home_launch_popup)
                                         )
                                     }
                                 }
                             }
-                        }
-                    ) { innerPadding ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(innerPadding)
-                        ) {
-                            if (useNavigationRail) {
-                                NavigationRail(
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                    modifier = Modifier.fillMaxHeight()
-                                ) {
-                                    AppTab.entries.forEach { tab ->
-                                        val isSelected = selectedTab == tab
-                                        NavigationRailItem(
-                                            selected = isSelected,
-                                            onClick = { selectedTab = tab },
-                                            icon = {
-                                                Icon(
-                                                    imageVector = if (isSelected) tab.selectedIcon else tab.unselectedIcon,
-                                                    contentDescription = stringResource(tab.labelRes)
-                                                )
-                                            },
-                                            label = { Text(stringResource(tab.labelRes)) },
-                                            modifier = Modifier.testTag(tab.tag)
-                                        )
-                                    }
-                                }
-                            }
-
+                        ) { innerPadding ->
                             Box(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                                contentAlignment = Alignment.TopCenter
+                                    .fillMaxSize()
+                                    .padding(innerPadding)
                             ) {
-                                Box(
+                                // Layer A: Recorded into GraphicsLayer so FloatingLiquidNavBar refracts live scrolling content via AGSL
+                                LiquidGlassBackdrop(
                                     modifier = Modifier
-                                        .fillMaxHeight()
-                                        .widthIn(max = 720.dp)
+                                        .fillMaxSize()
+                                        .drawWithContent {
+                                            backdropGraphicsLayer.record {
+                                                this@drawWithContent.drawContent()
+                                            }
+                                            drawLayer(backdropGraphicsLayer)
+                                        }
                                 ) {
-                                    when (selectedTab) {
-                                        AppTab.HOME -> {
-                                            HomeScreen(
-                                                uiState = uiState,
-                                                onLaunchPopup = { openQuickPopup() },
-                                                onAddFirstAccount = {
-                                                    editingAccount = null
-                                                    showEditorSheet = true
-                                                },
-                                                onRequestAddQsTile = {
-                                                    QuickShortcutsHelper.requestAddQuickSettingsTile(this@MainActivity) { outcome ->
-                                                        when (outcome) {
-                                                            QuickTileRequestOutcome.ADDED ->
-                                                                showToastMessage(getString(R.string.msg_qs_added))
-                                                            QuickTileRequestOutcome.ALREADY_ADDED ->
-                                                                showToastMessage(getString(R.string.msg_qs_already_added))
-                                                            QuickTileRequestOutcome.SHOW_MANUAL_GUIDE ->
-                                                                showQsGuideDialog = true
-                                                            QuickTileRequestOutcome.DISMISSED -> Unit
-                                                        }
-                                                    }
-                                                },
-                                                onRequestPinShortcut = {
-                                                    val pinned = QuickShortcutsHelper.requestPinHomeShortcut(this@MainActivity)
-                                                    showToastMessage(
-                                                        if (pinned) getString(R.string.msg_shortcut_pinned)
-                                                        else getString(R.string.msg_shortcut_unsupported)
-                                                    )
-                                                },
-                                                onOpenStaticQr = ::openStaticQrPreview,
-                                                onOpenHistoryQr = ::openHistoryQrPreview,
-                                                onSeeAllHistory = { selectedTab = AppTab.HISTORY },
-                                                showQsGuideDialog = showQsGuideDialog,
-                                                onShowQsGuideDialogChange = { showQsGuideDialog = it }
-                                            )
-                                        }
-
-                                        AppTab.ACCOUNTS -> {
-                                            AccountsScreen(
-                                                accounts = uiState.accounts,
-                                                allBanks = uiState.allBanks,
-                                                onAddAccount = {
-                                                    editingAccount = null
-                                                    showEditorSheet = true
-                                                },
-                                                onEditAccount = { account ->
-                                                    editingAccount = account
-                                                    showEditorSheet = true
-                                                },
-                                                onSetDefaultAccount = viewModel::setDefaultAccount,
-                                                onDeleteAccount = viewModel::deleteAccount,
-                                                onCopyAccountNumber = { accountNo ->
-                                                    copyToClipboard(accountNo)
-                                                    showToastMessage(getString(R.string.msg_copied_account))
-                                                },
-                                                onShowStaticQr = ::openStaticQrPreview
-                                            )
-                                        }
-
-                                        AppTab.HISTORY -> {
-                                            HistorySettingsScreen(
-                                                history = uiState.allHistory,
-                                                allBanks = uiState.allBanks,
-                                                isSyncingBanks = uiState.isSyncingBanks,
-                                                preferences = uiState.preferences,
-                                                onOpenHistoryQr = ::openHistoryQrPreview,
-                                                onDeleteHistoryItem = viewModel::deleteHistoryItem,
-                                                onClearAllHistory = viewModel::clearHistory,
-                                                onToggleAutoBrightness = viewModel::setAutoMaxBrightness,
-                                                onToggleClipboard = viewModel::setClipboardSuggestionsEnabled,
-                                                onSaveDefaultNote = viewModel::setDefaultTransferNote,
-                                                onSelectQrDisplayMode = viewModel::setQrDisplayMode,
-                                                onSyncBanksNow = {
-                                                    viewModel.syncBanksNow { ok ->
-                                                        showToastMessage(
-                                                            if (ok) getString(R.string.msg_banks_synced)
-                                                            else getString(R.string.msg_banks_sync_failed)
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .statusBarsPadding()
+                                    ) {
+                                        if (useNavigationRail) {
+                                            LiquidGlassCard(
+                                                modifier = Modifier
+                                                    .padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
+                                                    .navigationBarsPadding()
+                                                    .fillMaxHeight(),
+                                                cornerRadius = 28.dp,
+                                                variant = LiquidGlassVariant.NavCapsule,
+                                                shadowElevation = 10.dp
+                                            ) {
+                                                NavigationRail(
+                                                    containerColor = Color.Transparent,
+                                                    contentColor = MaterialTheme.colorScheme.onSurface,
+                                                    modifier = Modifier
+                                                        .fillMaxHeight()
+                                                        .padding(vertical = 8.dp)
+                                                ) {
+                                                    AppTab.entries.forEach { tab ->
+                                                        val isSelected = selectedTab == tab
+                                                        NavigationRailItem(
+                                                            selected = isSelected,
+                                                            onClick = { selectedTab = tab },
+                                                            icon = {
+                                                                Icon(
+                                                                    imageVector = if (isSelected) tab.selectedIcon else tab.unselectedIcon,
+                                                                    contentDescription = stringResource(tab.labelRes)
+                                                                )
+                                                            },
+                                                            label = { Text(stringResource(tab.labelRes)) },
+                                                            modifier = Modifier.testTag(tab.tag)
                                                         )
                                                     }
                                                 }
-                                            )
+                                            }
+                                        }
+
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .fillMaxHeight(),
+                                            contentAlignment = Alignment.TopCenter
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxHeight()
+                                                    .widthIn(max = 720.dp)
+                                            ) {
+                                                when (selectedTab) {
+                                                    AppTab.HOME -> {
+                                                        HomeScreen(
+                                                            uiState = uiState,
+                                                            onLaunchPopup = { openQuickPopup() },
+                                                            onAddFirstAccount = {
+                                                                editingAccount = null
+                                                                showEditorSheet = true
+                                                            },
+                                                            onRequestAddQsTile = {
+                                                                QuickShortcutsHelper.requestAddQuickSettingsTile(this@MainActivity) { outcome ->
+                                                                    when (outcome) {
+                                                                        QuickTileRequestOutcome.ADDED ->
+                                                                            showToastMessage(getString(R.string.msg_qs_added))
+                                                                        QuickTileRequestOutcome.ALREADY_ADDED ->
+                                                                            showToastMessage(getString(R.string.msg_qs_already_added))
+                                                                        QuickTileRequestOutcome.SHOW_MANUAL_GUIDE ->
+                                                                            showQsGuideDialog = true
+                                                                        QuickTileRequestOutcome.DISMISSED -> Unit
+                                                                    }
+                                                                }
+                                                            },
+                                                            onRequestPinShortcut = {
+                                                                val pinned = QuickShortcutsHelper.requestPinHomeShortcut(this@MainActivity)
+                                                                showToastMessage(
+                                                                    if (pinned) getString(R.string.msg_shortcut_pinned)
+                                                                    else getString(R.string.msg_shortcut_unsupported)
+                                                                )
+                                                            },
+                                                            onOpenStaticQr = ::openStaticQrPreview,
+                                                            onOpenHistoryQr = ::openHistoryQrPreview,
+                                                            onSeeAllHistory = { selectedTab = AppTab.HISTORY },
+                                                            showQsGuideDialog = showQsGuideDialog,
+                                                            onShowQsGuideDialogChange = { showQsGuideDialog = it }
+                                                        )
+                                                    }
+
+                                                    AppTab.ACCOUNTS -> {
+                                                        AccountsScreen(
+                                                            accounts = uiState.accounts,
+                                                            allBanks = uiState.allBanks,
+                                                            onAddAccount = {
+                                                                editingAccount = null
+                                                                showEditorSheet = true
+                                                            },
+                                                            onEditAccount = { account ->
+                                                                editingAccount = account
+                                                                showEditorSheet = true
+                                                            },
+                                                            onSetDefaultAccount = viewModel::setDefaultAccount,
+                                                            onDeleteAccount = viewModel::deleteAccount,
+                                                            onCopyAccountNumber = { accountNo ->
+                                                                copyToClipboard(accountNo)
+                                                                showToastMessage(getString(R.string.msg_copied_account))
+                                                            },
+                                                            onShowStaticQr = ::openStaticQrPreview
+                                                        )
+                                                    }
+
+                                                    AppTab.HISTORY -> {
+                                                        HistorySettingsScreen(
+                                                            history = uiState.allHistory,
+                                                            allBanks = uiState.allBanks,
+                                                            isSyncingBanks = uiState.isSyncingBanks,
+                                                            preferences = uiState.preferences,
+                                                            onOpenHistoryQr = ::openHistoryQrPreview,
+                                                            onDeleteHistoryItem = viewModel::deleteHistoryItem,
+                                                            onClearAllHistory = viewModel::clearHistory,
+                                                            onToggleAutoBrightness = viewModel::setAutoMaxBrightness,
+                                                            onToggleClipboard = viewModel::setClipboardSuggestionsEnabled,
+                                                            onSaveDefaultNote = viewModel::setDefaultTransferNote,
+                                                            onSelectQrDisplayMode = viewModel::setQrDisplayMode,
+                                                            onSyncBanksNow = {
+                                                                viewModel.syncBanksNow { ok ->
+                                                                    showToastMessage(
+                                                                        if (ok) getString(R.string.msg_banks_synced)
+                                                                        else getString(R.string.msg_banks_sync_failed)
+                                                                    )
+                                                                }
+                                                            }
+                                                        )
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }
+
+                                // Layer B: True live AGSL SDF-Refracting Floating Liquid Glass Capsule
+                                if (!useNavigationRail) {
+                                    FloatingLiquidNavBar(
+                                        items = navItems,
+                                        selectedId = selectedTab.name,
+                                        onSelect = { id ->
+                                            selectedTab = AppTab.valueOf(id)
+                                        },
+                                        backdropLayer = backdropGraphicsLayer,
+                                        modifier = Modifier.align(Alignment.BottomCenter)
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    if (showEditorSheet) {
-                        AccountEditorSheet(
-                            editingAccount = editingAccount,
-                            allBanks = uiState.allBanks,
-                            isFirstAccount = uiState.accounts.isEmpty(),
-                            onDismiss = { showEditorSheet = false },
-                            onSave = { account ->
-                                viewModel.saveAccount(account)
-                                showEditorSheet = false
-                                showToastMessage("Đã lưu tài khoản ${account.bankShortName}")
-                            }
-                        )
+                        if (showEditorSheet) {
+                            AccountEditorSheet(
+                                editingAccount = editingAccount,
+                                allBanks = uiState.allBanks,
+                                isFirstAccount = uiState.accounts.isEmpty(),
+                                onDismiss = { showEditorSheet = false },
+                                onSave = { account ->
+                                    viewModel.saveAccount(account)
+                                    showEditorSheet = false
+                                    showToastMessage("Đã lưu tài khoản ${account.bankShortName}")
+                                }
+                            )
+                        }
                     }
                 }
             }

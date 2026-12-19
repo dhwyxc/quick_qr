@@ -1,8 +1,6 @@
 package com.example.ui.main
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,9 +27,6 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,6 +53,11 @@ import com.example.data.BankInfo
 import com.example.qr.VietQrPayloadBuilder
 import com.example.qr.VndFormatter
 import com.example.ui.components.BankLogoBadge
+import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.LiquidGlassIconBadge
+import com.example.ui.components.LiquidGlassPill
+import com.example.ui.components.LiquidGlassVariant
+import com.example.ui.theme.LiquidGlassTheme
 
 @Composable
 fun AccountsScreen(
@@ -72,8 +73,10 @@ fun AccountsScreen(
     var pendingDelete by remember { mutableStateOf<BankAccountEntity?>(null) }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 112.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -94,30 +97,33 @@ fun AccountsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                FilledTonalButton(
+                LiquidGlassPill(
                     onClick = onAddAccount,
-                    modifier = Modifier
-                        .height(48.dp)
-                        .testTag("accounts_add_button"),
-                    shape = RoundedCornerShape(12.dp)
+                    cornerRadius = 16.dp,
+                    modifier = Modifier.testTag("accounts_add_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Thêm")
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 14.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Thêm", style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             }
         }
 
         if (accounts.isEmpty()) {
             item {
-                Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                LiquidGlassCard(
+                    cornerRadius = 24.dp,
+                    variant = LiquidGlassVariant.Elevated,
+                    shadowElevation = 8.dp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 12.dp)
@@ -128,19 +134,13 @@ fun AccountsScreen(
                             .padding(28.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Surface(
-                            modifier = Modifier.size(56.dp),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Filled.AccountBalance,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
+                        LiquidGlassIconBadge(size = 60.dp, shape = CircleShape) {
+                            Icon(
+                                imageVector = Icons.Filled.AccountBalance,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(28.dp)
+                            )
                         }
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
@@ -162,7 +162,7 @@ fun AccountsScreen(
                             modifier = Modifier
                                 .height(48.dp)
                                 .testTag("accounts_empty_add_button"),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(16.dp)
                         ) {
                             Icon(Icons.Filled.Add, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
@@ -191,15 +191,23 @@ fun AccountsScreen(
                 )
             }
         }
-
-        item { Spacer(modifier = Modifier.height(16.dp)) }
     }
 
     pendingDelete?.let { accountToDelete ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text(stringResource(R.string.confirm_delete_account_title)) },
-            text = { Text(stringResource(R.string.confirm_delete_account_desc)) },
+            title = {
+                Text(
+                    text = stringResource(R.string.confirm_delete_account_title),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.confirm_delete_account_desc),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
             confirmButton = {
                 Button(
                     onClick = {
@@ -230,14 +238,13 @@ private fun BankAccountCard(
     onShowQr: () -> Unit
 ) {
     val resolvedLogo = BankCatalog.resolveLogoUrl(account.bankBin, account.bankLogoUrl, allBanks)
+    val palette = LiquidGlassTheme.palette
 
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(
-            width = if (account.isDefault) 1.5.dp else 1.dp,
-            color = if (account.isDefault) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-        ),
+    LiquidGlassCard(
+        cornerRadius = 24.dp,
+        variant = if (account.isDefault) LiquidGlassVariant.Elevated else LiquidGlassVariant.Standard,
+        highlightedBorder = account.isDefault,
+        shadowElevation = if (account.isDefault) 10.dp else 6.dp,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("account_card_${account.id}")
@@ -333,7 +340,7 @@ private fun BankAccountCard(
             }
 
             Spacer(modifier = Modifier.height(10.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = palette.dividerColor)
             Spacer(modifier = Modifier.height(6.dp))
 
             Row(
