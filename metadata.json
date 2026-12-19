@@ -1,0 +1,6 @@
+{
+  "name": "QR Nhanh",
+  "description": "Tạo mã VietQR dạng popup nhanh từ thanh điều khiển Android (Quick Settings) và lối tắt màn hình chính, hỗ trợ ngoại tuyến 100%.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

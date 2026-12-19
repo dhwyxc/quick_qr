@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QR Nhanh</string>
+    <string name="qs_tile_label">VietQR Nhanh</string>
+    <string name="qs_tile_subtitle">Tạo mã nhanh</string>
+    <string name="shortcut_short_label">VietQR Nhanh</string>
+    <string name="shortcut_long_label">Bật popup tạo VietQR nhanh</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_accounts">Tài khoản</string>
+    <string name="nav_history">Lịch sử</string>
+
+    <!-- Home Screen -->
+    <string name="home_subtitle">Popup VietQR siêu tốc ngoại tuyến</string>
+    <string name="home_launch_popup">Bật Popup tạo QR</string>
+    <string name="home_add_qs_tile">Gắn lên Thanh Điều Khiển</string>
+    <string name="home_pin_shortcut">Ghim ra Màn hình chính</string>
+    <string name="home_control_center_title">Phím tắt Control Center</string>
+    <string name="home_control_center_desc">Kéo thanh điều khiển Android và chạm ô VietQR Nhanh để bật popup nhập số tiền trên mọi ứng dụng.</string>
+    <string name="home_default_account">Tài khoản mặc định</string>
+    <string name="home_static_qr_hint">Chạm vào mã để xem lớn hoặc chia sẻ</string>
+    <string name="home_recent_title">Vừa tạo gần đây</string>
+    <string name="home_see_all">Xem tất cả</string>
+    <string name="home_empty_title">Thêm tài khoản ngân hàng đầu tiên</string>
+    <string name="home_empty_desc">Lưu thông tin tài khoản ngay trên máy để tạo mã VietQR chuẩn NAPAS 247 chỉ trong 2 giây, không cần Internet.</string>
+    <string name="home_add_first_account">Thêm tài khoản ngay</string>
+    <string name="qs_guide_dialog_title">Cách thêm vào Control Center</string>
+    <string name="qs_guide_step_1">1. Vuốt từ cạnh trên màn hình xuống 2 lần để mở Thanh Điều Khiển Nhanh (Quick Settings).</string>
+    <string name="qs_guide_step_2">2. Nhấn biểu tượng cây bút (Chỉnh sửa) ở góc panel.</string>
+    <string name="qs_guide_step_3">3. Kéo ô \"VietQR Nhanh\" lên nhóm phím tắt đang hoạt động rồi nhấn Xong.</string>
+
+    <!-- Accounts Screen -->
+    <string name="accounts_title">Tài khoản ngân hàng</string>
+    <string name="accounts_add">Thêm tài khoản</string>
+    <string name="accounts_edit">Chỉnh sửa tài khoản</string>
+    <string name="accounts_default_badge">Mặc định</string>
+    <string name="accounts_set_default">Đặt mặc định</string>
+    <string name="accounts_empty_title">Chưa có tài khoản nào</string>
+    <string name="accounts_empty_desc">Thêm một hoặc nhiều tài khoản ngân hàng để chuyển đổi nhanh ngay trên cửa sổ popup.</string>
+    <string name="field_bank">Ngân hàng</string>
+    <string name="field_search_bank">Tìm tên ngân hàng, mã VCB, TCB, MB...</string>
+    <string name="field_custom_bin">Mã BIN ngân hàng (6 chữ số)</string>
+    <string name="field_custom_bank_name">Tên ngân hàng tùy chỉnh</string>
+    <string name="field_account_number">Số tài khoản</string>
+    <string name="field_account_holder">Tên chủ tài khoản (tùy chọn)</string>
+    <string name="field_account_alias">Nhãn gợi nhớ (VD: Quán ăn, Cá nhân)</string>
+    <string name="field_make_default">Đặt làm tài khoản mặc định cho Popup</string>
+    <string name="action_save">Lưu lại</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_delete">Xóa</string>
+    <string name="action_close">Đóng</string>
+    <string name="action_edit">Sửa</string>
+    <string name="action_copy_account">Sao chép số tài khoản</string>
+    <string name="confirm_delete_account_title">Xóa tài khoản này?</string>
+    <string name="confirm_delete_account_desc">Tài khoản sẽ bị xóa khỏi danh sách cục bộ trên máy. Lịch sử mã QR đã tạo vẫn được giữ lại.</string>
+
+    <!-- History & Settings Screen -->
+    <string name="history_title">Lịch sử &amp; Cài đặt</string>
+    <string name="history_section">Lịch sử tạo mã</string>
+    <string name="history_clear_all">Xóa tất cả</string>
+    <string name="history_empty_title">Chưa có lịch sử tạo mã</string>
+    <string name="history_empty_desc">Mỗi mã VietQR bạn tạo từ popup sẽ được lưu tại đây để mở lại chỉ với 1 chạm.</string>
+    <string name="settings_section">Tùy chỉnh Popup</string>
+    <string name="setting_auto_brightness">Tự tăng độ sáng màn hình</string>
+    <string name="setting_auto_brightness_desc">Đẩy sáng tối đa khi hiển thị mã QR để dễ quét</string>
+    <string name="setting_clipboard">Gợi ý số tiền từ Clipboard</string>
+    <string name="setting_clipboard_desc">Tự nhận diện số tiền vừa sao chép khi mở popup</string>
+    <string name="setting_default_note">Nội dung chuyển khoản mặc định</string>
+    <string name="setting_default_note_hint">Để trống nếu không muốn tự điền</string>
+
+    <!-- Popup Screen -->
+    <string name="popup_title">Tạo VietQR nhanh</string>
+    <string name="popup_amount_placeholder">0</string>
+    <string name="popup_static_hint">Để trống để tạo mã VietQR tĩnh (người gửi tự nhập tiền)</string>
+    <string name="popup_note_label">Ghi chú chuyển khoản (tùy chọn)</string>
+    <string name="popup_generate_qr">Hiện mã VietQR</string>
+    <string name="popup_clipboard_prefix">Dán từ Clipboard:</string>
+    <string name="popup_share_qr">Chia sẻ</string>
+    <string name="popup_save_qr">Lưu ảnh</string>
+    <string name="popup_edit_amount">Đổi số tiền</string>
+    <string name="popup_brightness_active">Độ sáng tối đa</string>
+    <string name="popup_no_account_title">Chưa có tài khoản ngân hàng</string>
+    <string name="popup_no_account_desc">Hãy thêm ít nhất 1 tài khoản trong ứng dụng QR Nhanh để bắt đầu tạo mã VietQR từ thanh điều khiển.</string>
+    <string name="popup_open_setup">Thiết lập ngay</string>
+    <string name="popup_static_badge">Mã VietQR tĩnh</string>
+
+    <!-- Feedback Messages -->
+    <string name="msg_saved_to_gallery">Đã lưu ảnh thẻ VietQR vào Thư viện</string>
+    <string name="msg_save_failed">Không thể lưu ảnh thẻ VietQR</string>
+    <string name="msg_share_failed">Không thể chia sẻ ảnh thẻ VietQR</string>
+    <string name="msg_copied_account">Đã sao chép số tài khoản</string>
+    <string name="msg_shortcut_pinned">Đã gửi yêu cầu ghim lối tắt ra màn hình chính</string>
+    <string name="msg_shortcut_unsupported">Trình khởi chạy hiện tại chưa hỗ trợ ghim lối tắt tự động</string>
+    <string name="msg_qs_added">Đã thêm ô VietQR Nhanh vào Thanh Điều Khiển</string>
+    <string name="msg_qs_already_added">Ô VietQR Nhanh đã có sẵn trên Thanh Điều Khiển</string>
+    <string name="error_select_bank">Vui lòng chọn ngân hàng hoặc nhập mã BIN 6 số</string>
+    <string name="error_invalid_account">Số tài khoản phải có từ 4 đến 19 ký tự chữ hoặc số</string>
+    <string name="error_invalid_bin">Mã BIN phải gồm đúng 6 chữ số</string>
+
+    <!-- QR Display Modes & Photo Picker Import -->
+    <string name="setting_qr_mode_title">Kiểu hiển thị thẻ VietQR</string>
+    <string name="setting_qr_mode_offline">Ngoại tuyến + Logo ngân hàng</string>
+    <string name="setting_qr_mode_offline_desc">Tạo tức thì không cần mạng, hiển thị logo ngân hàng đã lưu</string>
+    <string name="setting_qr_mode_vietqr">Mẫu ảnh chuẩn VietQR.io</string>
+    <string name="setting_qr_mode_vietqr_desc">Dùng khung VietQR + NAPAS 247 từ img.vietqr.io (tự dự phòng offline)</string>
+    <string name="setting_sync_banks">Đồng bộ danh sách ngân hàng &amp; logo</string>
+    <string name="setting_sync_banks_desc">Cập nhật danh sách ngân hàng và ví điện tử mới nhất từ VietQR.io</string>
+    <string name="msg_banks_synced">Đã cập nhật danh sách ngân hàng &amp; logo mới nhất</string>
+    <string name="msg_banks_sync_failed">Không thể đồng bộ, đang dùng danh sách ngoại tuyến</string>
+    <string name="editor_import_qr_button">Nhập từ ảnh QR ngân hàng có sẵn</string>
+    <string name="editor_import_qr_hint">Chọn ảnh mã VietQR / MoMo trong thư viện để tự điền ngân hàng &amp; STK</string>
+    <string name="msg_qr_imported">Đã nhận diện %1$s • %2$s từ ảnh QR</string>
+    <string name="msg_qr_not_vietqr">Ảnh QR này không đúng chuẩn VietQR / NAPAS 247</string>
+    <string name="msg_qr_not_found">Không tìm thấy mã QR rõ nét trong ảnh đã chọn</string>
+</resources>
