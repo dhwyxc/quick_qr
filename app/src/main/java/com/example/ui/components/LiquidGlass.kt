@@ -215,12 +215,6 @@ fun LiquidGlassCard(
                 scaleX = pressScale
                 scaleY = pressScale
             }
-            .shadow(
-                elevation = shadowElevation,
-                shape = shape,
-                ambientColor = palette.shadowAmbient,
-                spotColor = palette.shadowAmbient
-            )
             .clip(shape)
             .drawBehind {
                 val rPx = cornerRadius.toPx().coerceAtMost(minOf(size.width, size.height) * 0.5f)

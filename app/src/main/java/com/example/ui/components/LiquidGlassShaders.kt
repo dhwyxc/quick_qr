@@ -162,13 +162,13 @@ object LiquidGlassShaders {
             float keyLight = max(ndotl, 0.0);
             float bounceLight = max(-ndotl, 0.0);
 
-            // Very delicate directional gloss across top curve
+            // Only apply subtle surface glint when card has a tinted body; keep transparent cards crystal clear
             float2 normPos = p / max(halfSize, float2(1.0));
             float tiltSweep = clamp(dot(normPos, lDir) * 0.5 + 0.5, 0.0, 1.0);
-            float surfaceGlint = pow(tiltSweep, 3.6) * (isDark > 0.5 ? 0.035 : 0.09);
+            float surfaceGlint = pow(tiltSweep, 3.6) * (isDark > 0.5 ? 0.03 : 0.08) * smoothstep(0.0, 0.08, float(baseFill.a));
 
-            // Soft inner meniscus right beside the curved rim
-            float innerBevel = pow(t, 3.4) * (0.03 + keyLight * 0.12 + bounceLight * 0.07);
+            // Ultra-smooth edge meniscus right beside the curved rim (zero inner step line)
+            float innerBevel = pow(t, 4.2) * (0.02 + keyLight * 0.10 + bounceLight * 0.06);
 
             // Whisper-thin diagonal specular hairline (matches Soft Glass reference screenshots)
             float outerRim = smoothstep(max(rimWidthPx, 1.2), 0.0, edgeDist);
@@ -176,16 +176,16 @@ object LiquidGlassShaders {
             half3 effectiveRim = mix(rimColor.rgb, accentRim.rgb, half(highlightBoost));
             float rimContrib = clamp(rimWeight * float(rimColor.a), 0.0, 0.82);
 
-            // Clean premultiplied-alpha optical composition (preserves smoked dark depth)
+            // Clean premultiplied-alpha optical composition (preserves 100% transparent interior)
             half bodyA = baseFill.a;
             half3 premul = baseFill.rgb * bodyA;
             premul += rimColor.rgb * half(surfaceGlint);
-            premul += rimColor.rgb * half(innerBevel * (isDark > 0.5 ? 0.45 : 0.60));
+            premul += rimColor.rgb * half(innerBevel * (isDark > 0.5 ? 0.40 : 0.52));
             premul += effectiveRim * half(rimContrib * 0.72);
 
             float opticalAlpha = float(bodyA)
-                + surfaceGlint * 0.35
-                + innerBevel * 0.32
+                + surfaceGlint * 0.30
+                + innerBevel * 0.28
                 + rimContrib * 0.68;
             half finalA = half(clamp(opticalAlpha, 0.0, 0.96));
 
